@@ -19,7 +19,8 @@ function fmt(x, d = 3) {
 function renderModel(m) {
   const c = m.coefficients;
   const terms = m.predictors.map(p => ` ${c[p] >= 0 ? "+" : "-"} ${Math.abs(c[p]).toFixed(2)} x ${p}`).join("");
-  $("equation").textContent = `Rate = ${c.const.toFixed(2)}${terms}`;
+  equationText = $("equation").textContent = `Rate = ${c.const.toFixed(2)}${terms}`;
+  updateMode();
   const pct = (x) => Math.round(x * 100) + "%";
   const cards = [
     [m.r2.toFixed(3), "R-squared", `The model accounts for about ${pct(m.r2)} of the differences in rates between states.`],
@@ -67,7 +68,14 @@ const MODE_HELP = {
   gap: "How much lower would the predicted rate be if a state did as well as the benchmark, and which factor matters most?",
   scenario: "What if cigarette prices rise and fewer adults are overweight or inactive, all at once?",
 };
-const mode = () => document.querySelector("input[name=mode]:checked").value;
+let equationText = "";
+const FORMULA = {
+  policy: () => "Using Smoking_new = Smoking x (1 - (e/10) x (P/100)) in " + equationText,
+  predict: () => "Using the formula " + equationText,
+  gap: () => "Using avoidable = coefficient x max(0, value - benchmark), added over the three factors",
+  scenario: () => "Using the price formula, the chosen cuts and " + equationText,
+};
+const mode = () => $("mode").value;
 let stateRows = {};
 
 function updateMode() {
@@ -77,6 +85,7 @@ function updateMode() {
   // disabled fields are skipped by the browser's form check, so hidden inputs never block Calculate
   for (const [id, on] of Object.entries(show)) { $(id).hidden = !on; $(id).disabled = !on; }
   $("modeHelp").textContent = MODE_HELP[m];
+  $("formula").textContent = FORMULA[m]();
   hideResult();
 }
 
@@ -94,7 +103,7 @@ function parseReport(text) {
   const [, answer = "", steps = "", summary = ""] =
     body.match(/^Answer:\n([\s\S]*?)\nCalculation Steps:\n([\s\S]*?)\nSummary:\n([\s\S]*)$/) || [];
   const [headline = "", ...details] = answer.trim().split("\n").map(l => l.trim());
-  return { headline, details: details.join("\n").replace(/ {3,}/g, "\n"), steps: steps.trimEnd(),
+  return { headline, details: details.join("\n").replace(/ {3,}/g, "\n"), steps: steps.replace(/^ {2}/gm, "").trimEnd(),
            summary: summary.replace(/\s+/g, " ").trim(), warnings };
 }
 
@@ -117,25 +126,17 @@ function showError(title, message) {
 }
 
 function showResult(j) {
-  const r = parseReport(j.text), box = resultBox("result"), n = j.numbers || {};
+  const r = parseReport(j.text), box = resultBox("result");
   if (!r.headline) { add(box, "div", j.text, "steps"); return; }   // unknown layout: show it as it is
+  add(box, "p", "Answer:", "label");
   add(box, "h2", r.headline);
   add(box, "p", r.details, "small");
-  if (n.rate_before > 0 && n.rate_after >= 0) {
-    const bars = add(box, "div", "", "bars"), max = Math.max(n.rate_before, n.rate_after);
-    for (const [label, v, cls] of [["Before", n.rate_before, "bar"], ["After", n.rate_after, "bar after"]]) {
-      const row = add(bars, "div", "", cls);
-      add(row, "span", label);
-      add(add(row, "div"), "i").style.width = (100 * v / max) + "%";
-      add(row, "span", v.toFixed(1));
-    }
-  }
   r.warnings.forEach(w => add(box, "p", w, "warning"));
-  add(box, "h3", "What this means");
+  add(box, "hr");
+  add(box, "h3", "Calculation Steps:");
+  add(box, "div", r.steps, "steps");
+  add(box, "h3", "Summary:");
   add(box, "p", r.summary);
-  const d = add(box, "details");
-  add(d, "summary", "Show the calculation steps");
-  add(d, "div", r.steps, "steps");
 }
 
 function hideResult() { $("result").hidden = true; }
@@ -146,7 +147,7 @@ async function calculate(event) {
   const body = { mode: mode(), state: $("state").value, price: $("price").value, elasticity: $("elasticity").value,
                  smoking: $("smoking").value, overweight: $("overweight").value, inactive: $("inactive").value,
                  overweight_cut: $("owcut").value, inactive_cut: $("incut").value,
-                 quantile: document.querySelector("input[name=quantile]:checked").value };
+                 quantile: $("quantile").value };
   // edited percentages no longer describe the state, so don't label the result with its name and actual rate
   const row = stateRows[body.state];
   if (body.mode === "predict" && row && [["smoking", "Smoking"], ["overweight", "Overweight"], ["inactive", "Inactive"]]
@@ -164,7 +165,8 @@ async function calculate(event) {
 function clearAll() {
   const m = mode();
   $("form").reset();
-  document.querySelector(`input[name=mode][value=${m}]`).checked = true;   // Reset keeps the open tab
+  $("mode").value = m;   // Clear keeps the chosen calculation
+  updateMode();
   $("state").value = "Alaska"; loadState(); hideResult();
 }
 
@@ -189,7 +191,7 @@ async function init() {
   }
 }
 
-document.querySelectorAll("input[name=mode]").forEach(el => el.addEventListener("change", updateMode));
+$("mode").addEventListener("change", updateMode);
 $("state").addEventListener("change", loadState);
 $("form").addEventListener("input", hideResult);   // an old result must not sit under new inputs
 $("form").addEventListener("submit", calculate);

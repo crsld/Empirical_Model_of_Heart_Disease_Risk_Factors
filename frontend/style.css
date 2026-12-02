@@ -1,72 +1,89 @@
-:root { --bg:#f4f4f5; --card:#fff; --ink:#18181b; --muted:#55555e; --accent:#b30f26; --line:#c9c9cf; --soft:#e9e9eb; }
+/* palette: #06141B #11212D #253745 #4A5C6A #9BA8AB #CCD0CE (darkest to lightest); white page, dark header, white containers */
+:root { --c1:#06141B; --c2:#11212D; --c3:#253745; --c4:#4A5C6A; --c5:#9BA8AB; --c6:#CCD0CE; --card:#fff; }
+/* Montserrat (SIL Open Font License), saved in fonts/ so the page works offline */
+@font-face { font-family:"Montserrat"; font-style:normal; font-weight:400 800; font-display:swap; src:url(fonts/montserrat-latin.woff2) format("woff2"); }
 * { box-sizing: border-box; }
-body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
-header, main { max-width: 940px; margin: 0 auto; padding: 8px max(16px, env(safe-area-inset-left)); }
-header { text-align:center; padding-top:24px; }
-header p { max-width:65ch; margin:8px auto; }
-h1 { font-size: 1.75rem; line-height:1.2; margin: 0; }
-h2 { font-size: 1.35rem; line-height:1.35; margin: 0 0 8px; }
-.notice { font-size:.9rem; color:var(--muted); }
-.status { font-size:.9rem; color:var(--muted); }
+body { margin:0; font:15px/1.55 "Montserrat", Arial, Helvetica, sans-serif; color:var(--c2); background:#fff; min-height:100vh; }
+header, main { max-width: 760px; margin: 0 auto; padding: 8px max(16px, env(safe-area-inset-left)); }
+header { max-width:none; background:var(--c2); text-align:center; padding:14px 16px 12px; }
+h1 { font-size:1.5rem; line-height:1.2; font-weight:800; color:var(--c6); margin:0 0 4px; }
+header p { margin:2px auto; max-width:60ch; color:var(--c5); font-size:.9rem; }
+.status { font-size:.9rem; }
 .status:empty { display:none; }
-.status.bad { color:var(--accent); font-weight:600; }
+.status.bad { color:var(--c6); font-weight:700; }
 [hidden] { display:none !important; }
-.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 fieldset { border:0; margin:0; padding:0; min-width:0; }
 
-/* pill tabs (radio buttons underneath, so arrow keys work) */
-.tabs { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; background:var(--soft); border-radius:32px; padding:8px; width:fit-content; max-width:100%; margin:8px auto 0; }
-.tabs label { cursor:pointer; position:relative; }
-.tabs input { position:absolute; opacity:0; pointer-events:none; }
-.tabs span { display:flex; flex-direction:column; justify-content:center; height:100%; text-align:center; font-weight:700; font-size:.95rem; line-height:1.25; padding:10px 20px; border-radius:24px; }
-.tabs small { display:block; font-weight:400; font-size:.72rem; }
-.tabs input:checked + span { background:var(--accent); color:#fff; }
-.tabs input:focus-visible + span { outline:3px solid var(--ink); outline-offset:1px; }
-.mode-help { text-align:center; max-width:65ch; margin:12px auto 24px; }
-
-.grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(min(340px,100%),1fr)); gap:20px 24px; margin-bottom:20px; }
-.field { display:flex; flex-direction:column; }
-.field label, .choices legend { font-weight:700; font-size:.95rem; }
-.field input, .field select { margin-top:auto; } /* keeps inputs in a row aligned when help text differs in length */
-.help { font-size:.82rem; color:var(--muted); margin:2px 0 8px; }
-.wide { grid-column:1 / -1; margin:0; }
-input[type=number], select { font:inherit; width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:4px; color:var(--ink); background:var(--card); }
-input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline:3px solid var(--ink); outline-offset:1px; }
-input[type=radio] { accent-color:#0b63ce; }
-.choices { margin-bottom:20px; }
-.choices legend { padding:0; }
-.choices label { display:inline-block; margin-right:24px; padding:4px 0; cursor:pointer; }
-
-.buttons { display:flex; gap:16px; margin-bottom:24px; }
-button { font:inherit; font-weight:700; padding:10px 32px; border-radius:999px; border:2px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
-button#clear { background:transparent; color:var(--accent); }
+/* the calculator box: title bar, then the form, then the Answer box (the class example's format) */
+.calc { background:var(--card); color:var(--c2); border:1px solid var(--c5); border-radius:12px; overflow:hidden; margin:16px 0 20px; box-shadow:0 2px 6px rgba(0,0,0,.2); }
+.bar { background:var(--c2); color:var(--c6); border-bottom:1px solid var(--c4); text-align:center; font-weight:700; padding:6px 8px; }
+form { padding:14px 16px 4px; }
+.row { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap:4px 12px; align-items:start; margin-bottom:10px; }
+.row label { text-align:right; font-weight:700; padding-top:3px; }
+.row small { display:block; font-style:italic; font-size:.8rem; color:var(--c4); margin-top:2px; }
+.row small:empty { display:none; }
+input[type=number], select { font:inherit; width:100%; padding:4px 8px; border:1px solid var(--c4); border-radius:6px; background:var(--card); color:var(--c2); }
+input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline:3px solid var(--c3); outline-offset:2px; }
+.mode-help, .formula { text-align:center; margin:4px 0 12px; }
+.mode-help { color:var(--c4); font-size:.9rem; }
+.formula { font-weight:700; overflow-wrap:anywhere; }
+.buttons { display:flex; justify-content:space-between; margin:14px 0 12px; }
+button { font:inherit; padding:5px 28px; border:1px solid var(--c4); border-radius:999px; background:transparent; color:var(--c2); cursor:pointer; }
+button[type=submit] { background:var(--c2); border-color:var(--c2); color:var(--card); font-weight:700; }
 button:disabled { opacity:.5; cursor:wait; }
 
-.result, details { background:var(--card); border:1px solid var(--soft); border-radius:12px; padding:16px 20px; margin-bottom:12px; }
-.result { border-top:4px solid var(--accent); scroll-margin-top:12px; }
-.result p { max-width:70ch; }
-.result .small { color:var(--muted); font-size:.9rem; white-space:pre-line; }
-.result.error h2 { color:var(--accent); }
-.warning { border:1px solid #8a5a00; background:#fff6dd; border-radius:6px; padding:10px 12px; }
-.bars { margin:16px 0; }
-.bar { display:grid; grid-template-columns: 5rem 1fr 4rem; gap:10px; align-items:center; margin-bottom:8px; font-size:.9rem; }
-.bar i { display:block; height:18px; border-radius:4px; background:#8b8b94; }
-.bar.after i { background:var(--accent); }
-.result details { border:0; padding:0; margin:0; }
-.steps { white-space:pre-wrap; overflow-x:auto; font:13px/1.5 ui-monospace, Consolas, monospace; }
+/* Answer / Calculation Steps / Summary */
+.result { background:var(--card); border:1px solid var(--c5); border-radius:8px; margin:0 16px 12px; padding:8px 12px; scroll-margin-top:12px; }
+.result p { margin:4px 0; }
+.result .label { font-size:.9rem; color:var(--c4); }
+.result h2 { text-align:center; font-size:1.15rem; margin:4px 0; }
+.result .small { text-align:center; white-space:pre-line; color:var(--c4); font-size:.9rem; }
+.result h3 { font-size:1rem; margin:10px 0 4px; padding:4px 0; border-top:1px solid var(--c5); }
+.result hr { border:0; border-top:1px solid var(--c5); margin:10px 0 0; }
+.result hr + h3 { border-top:0; padding-top:0; }
+.steps { white-space:pre-wrap; overflow-x:auto; }
+.result.error { border:2px solid var(--c2); }
+.warning { border:1px solid var(--c2); background:var(--c6); border-radius:6px; padding:6px 10px; font-weight:700; }
+.foot { margin:0; padding:0 16px 12px; text-align:center; font-size:.8rem; color:var(--c4); }
 
-summary { font-weight:700; cursor:pointer; }
-.equation { font-family: ui-monospace, Consolas, monospace; background:var(--bg); padding:10px 12px; border-radius:8px; overflow-x:auto; }
+details { background:var(--card); color:var(--c2); border:1px solid var(--c5); border-radius:12px; padding:12px 16px; margin-bottom:10px; }
+summary { font-weight:700; cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+summary::-webkit-details-marker { display:none; }
+summary::after, select::picker-icon { content:""; flex:none; width:.5em; height:.5em; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-.15em) rotate(45deg); transition:transform .2s; }
+details[open] > summary::after, select:open::picker-icon { transform:translateY(.15em) rotate(-135deg); }
+details { box-shadow:0 2px 6px rgba(0,0,0,.2); }
+details > summary + * { margin-top:12px; }
+.equation { font-family: ui-monospace, Consolas, monospace; background:var(--c6); padding:10px 12px; border-radius:6px; overflow-x:auto; }
 .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap:16px; }
-.card b { display:block; font-size:1.3rem; color:var(--accent); }
-.card span { display:block; font-weight:600; font-size:.9rem; }
-.card p { margin:2px 0 0; color:var(--muted); font-size:.85rem; }
+.card b { display:block; font-size:1.3rem; }
+.card span { display:block; font-weight:700; font-size:.9rem; }
+.card p { margin:2px 0 0; color:var(--c4); font-size:.85rem; }
 table { border-collapse:collapse; width:100%; font-size:.85rem; margin:8px 0 16px; }
-th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:right; }
+th, td { border-bottom:1px solid var(--c6); padding:6px 8px; text-align:right; }
 th:first-child, td:first-child { text-align:left; }
 .tablewrap { overflow-x:auto; }
-caption { text-align:left; font-weight:600; padding-bottom:4px; }
+caption { text-align:left; font-weight:700; padding-bottom:4px; }
 .figures { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap:12px; margin-top:12px; }
-.figures figure { margin:0; } .figures figure:first-child { grid-column: 1 / -1; } .figures img { width:100%; height:auto; border:1px solid var(--line); border-radius:6px; }
-.figures figcaption { font-size:.8rem; color:var(--muted); }
+.figures figure { margin:0; } .figures figure:first-child { grid-column: 1 / -1; }
+.figures img { width:100%; height:auto; border:1px solid var(--c6); border-radius:8px; }
+.figures figcaption { font-size:.8rem; color:var(--c4); }
 li { margin-bottom:4px; }
+
+@media (max-width: 560px) {
+  .row { grid-template-columns: 1fr; }
+  .row label { text-align:left; padding-top:0; }
+  h1 { font-size:1.25rem; }
+}
+
+/* dropdowns in the same style: a rounded button with a chevron, and the options listed in the same card.
+   Browsers without customizable selects keep the plain select styled above. */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:5px 12px; border-radius:8px; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.25); }
+  ::picker(select) { background:var(--card); color:var(--c2); border:1px solid var(--c5); border-radius:8px; padding:4px; margin-top:4px; box-shadow:0 4px 12px rgba(0,0,0,.3); }
+  ::picker(select) { font-family:inherit; }
+  option { padding:6px 10px; border-radius:6px; cursor:pointer; }
+  option:hover, option:focus-visible, option:checked { background:var(--c2); color:var(--c6); }
+  option::checkmark { display:none; }
+  option + option { margin-top:4px; }
+}

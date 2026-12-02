@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Heart Disease Risk Model</title>
+<title>Heart disease risk factors, state by state</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -11,89 +11,87 @@
 <header>
   <h1>Heart disease risk factors, state by state</h1>
   <p>See how smoking, excess weight and physical inactivity relate to heart disease rates in the 50 U.S. states and D.C.</p>
-  <p class="notice">This uses 1998 data about whole states. It shows associations, not cause, and it is <strong>not a personal health or risk score</strong>.</p>
-  <p id="status" class="status" role="status">Loading...</p>
+  <p id="status" class="status" role="status"></p>
 </header>
 
 <main>
-  <form id="form">
-    <fieldset class="tabs">
-      <legend class="sr-only">What do you want to find out?</legend>
-      <label><input type="radio" name="mode" value="policy" checked><span>Cigarette price</span></label>
-      <label><input type="radio" name="mode" value="predict"><span>Custom percentages</span></label>
-      <label><input type="radio" name="mode" value="gap"><span>Risk gap <small>our addition</small></span></label>
-      <label><input type="radio" name="mode" value="scenario"><span>Combined changes <small>our addition</small></span></label>
-    </fieldset>
-    <p id="modeHelp" class="mode-help" aria-live="polite"></p>
+  <div class="calc">
+    <div class="bar">Heart Disease Risk Calculator</div>
+    <form id="form">
+      <div class="row">
+        <label for="mode">Calculate:</label>
+        <div><select id="mode">
+          <option value="policy">Rate after a cigarette price increase</option>
+          <option value="predict">Rate from custom percentages</option>
+          <option value="gap">Risk gap vs. a benchmark (our addition)</option>
+          <option value="scenario">Combined changes (our addition)</option>
+        </select></div>
+      </div>
+      <p id="modeHelp" class="mode-help" aria-live="polite"></p>
+      <p id="formula" class="formula"></p>
 
-    <div class="grid">
-      <div class="field">
-        <label for="state">State</label>
-        <p class="help" id="stateHelp">Choose a state or D.C.</p>
-        <select id="state" aria-describedby="stateHelp"></select>
+      <div class="row">
+        <label for="state">State:</label>
+        <div><select id="state"></select><small>Choose a state or D.C.</small></div>
       </div>
-    </div>
 
-    <fieldset id="policyInputs" class="grid">
-      <div class="field">
-        <label for="price">Cigarette price increase (%)</label>
-        <p class="help" id="priceHelp">How much cigarette prices go up. For example, 20 means 20% more expensive.</p>
-        <input id="price" type="number" step="any" min="0" value="20" required aria-describedby="priceHelp">
-      </div>
-      <div class="field">
-        <label for="elasticity">Elasticity (%)</label>
-        <p class="help" id="elasticityHelp">How much cigarette use falls for every 10% price rise. Keep 4 (the research value) if unsure; 3 to 5 is our test range.</p>
-        <input id="elasticity" type="number" step="any" min="0" value="4" required aria-describedby="elasticityHelp">
-      </div>
-    </fieldset>
+      <fieldset id="policyInputs">
+        <div class="row">
+          <label for="price">Price increase (P): %</label>
+          <div><input id="price" type="number" step="any" min="0" value="20" required><small>How much cigarette prices go up. 20 means 20% more expensive.</small></div>
+        </div>
+        <div class="row">
+          <label for="elasticity">Elasticity (e): %</label>
+          <div><input id="elasticity" type="number" step="any" min="0" value="4" required><small>% fall in cigarette use per 10% price rise. Keep 4 (the research value) if unsure.</small></div>
+        </div>
+      </fieldset>
 
-    <fieldset id="scenarioInputs" class="grid" hidden disabled>
-      <div class="field">
-        <label for="owcut">Overweight cut (percentage points)</label>
-        <p class="help" id="owcutHelp">For example, 2 means going from 30% of adults to 28%.</p>
-        <input id="owcut" type="number" step="any" min="0" value="2" required aria-describedby="owcutHelp">
-      </div>
-      <div class="field">
-        <label for="incut">Inactivity cut (percentage points)</label>
-        <p class="help" id="incutHelp">How many fewer adults are physically inactive.</p>
-        <input id="incut" type="number" step="any" min="0" value="2" required aria-describedby="incutHelp">
-      </div>
-    </fieldset>
+      <fieldset id="scenarioInputs" hidden disabled>
+        <div class="row">
+          <label for="owcut">Overweight cut: points</label>
+          <div><input id="owcut" type="number" step="any" min="0" value="2" required><small>ex. 2 = from 30% of adults to 28%</small></div>
+        </div>
+        <div class="row">
+          <label for="incut">Inactive cut: points</label>
+          <div><input id="incut" type="number" step="any" min="0" value="2" required><small>How many percentage points fewer adults are physically inactive.</small></div>
+        </div>
+      </fieldset>
 
-    <fieldset id="gapInputs" class="choices" hidden disabled>
-      <legend>Compare the state with</legend>
-      <p class="help">The benchmark is a target level for each risk factor, taken from the 51 rows of data. Lower is better.</p>
-      <label><input type="radio" name="quantile" value="0.10"> The best 10%</label>
-      <label><input type="radio" name="quantile" value="0.25" checked> The best 25% (usual choice)</label>
-      <label><input type="radio" name="quantile" value="0.50"> The middle value</label>
-    </fieldset>
+      <fieldset id="gapInputs" hidden disabled>
+        <div class="row">
+          <label for="quantile">Benchmark:</label>
+          <div><select id="quantile">
+            <option value="0.10">Best 10% of the 51 rows</option>
+            <option value="0.25" selected>Best 25% of the 51 rows (usual)</option>
+            <option value="0.50">Middle value</option>
+          </select><small>A target level for each risk factor. Lower is better.</small></div>
+        </div>
+      </fieldset>
 
-    <fieldset id="predictInputs" class="grid" hidden disabled>
-      <p class="help wide">These start with the chosen state's values. Change any of them to see what the model predicts.</p>
-      <div class="field">
-        <label for="smoking">Adults who smoke (%)</label>
-        <p class="help" id="smokingHelp"></p>
-        <input id="smoking" type="number" step="any" min="0" max="100" required aria-describedby="smokingHelp">
-      </div>
-      <div class="field">
-        <label for="overweight">Adults who are overweight (%)</label>
-        <p class="help" id="overweightHelp"></p>
-        <input id="overweight" type="number" step="any" min="0" max="100" required aria-describedby="overweightHelp">
-      </div>
-      <div class="field">
-        <label for="inactive">Adults who are physically inactive (%)</label>
-        <p class="help" id="inactiveHelp"></p>
-        <input id="inactive" type="number" step="any" min="0" max="100" required aria-describedby="inactiveHelp">
-      </div>
-    </fieldset>
+      <fieldset id="predictInputs" hidden disabled>
+        <div class="row">
+          <label for="smoking">Smoking (%):</label>
+          <div><input id="smoking" type="number" step="any" min="0" max="100" required><small id="smokingHelp"></small></div>
+        </div>
+        <div class="row">
+          <label for="overweight">Overweight (%):</label>
+          <div><input id="overweight" type="number" step="any" min="0" max="100" required><small id="overweightHelp"></small></div>
+        </div>
+        <div class="row">
+          <label for="inactive">Inactive (%):</label>
+          <div><input id="inactive" type="number" step="any" min="0" max="100" required><small id="inactiveHelp"></small></div>
+        </div>
+      </fieldset>
 
-    <div class="buttons">
-      <button type="submit">Calculate</button>
-      <button id="clear" type="button">Reset</button>
-    </div>
-  </form>
+      <div class="buttons">
+        <button id="clear" type="button">Clear</button>
+        <button type="submit">Calculate</button>
+      </div>
+    </form>
 
-  <section id="result" class="result" aria-live="polite" hidden></section>
+    <section id="result" class="result" aria-live="polite" hidden></section>
+    <p class="foot">1998 state-level data. It shows associations, not cause, and is not a personal health or risk score.</p>
+  </div>
 
   <details>
     <summary>How the model works</summary>
