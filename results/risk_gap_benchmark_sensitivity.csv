@@ -1,0 +1,4 @@
+Benchmark quantile,Smoking benchmark,Overweight benchmark,Inactive benchmark,Mean avoidable,Largest avoidable,Largest in,Priority: Smoking,Priority: Overweight,Priority: Inactive,No gap
+0.1,20.0,27.4,20.4,34.81861605952271,84.1416782870098,Kentucky,6,31,14,0
+0.25,21.55,29.799999999999997,24.450000000000003,20.919704936163765,67.26661311239694,Kentucky,10,24,15,2
+0.5,22.9,32.4,27.7,10.832562233708321,51.353792479175624,Kentucky,8,14,14,15

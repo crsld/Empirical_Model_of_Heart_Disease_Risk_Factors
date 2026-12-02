@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heart Disease Risk Model</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Heart disease risk factors, state by state</h1>
+  <p>See how smoking, excess weight and physical inactivity relate to heart disease rates in the 50 U.S. states and D.C.</p>
+  <p class="notice">This uses 1998 data about whole states. It shows associations, not cause, and it is <strong>not a personal health or risk score</strong>.</p>
+  <p id="status" class="status" role="status">Loading...</p>
+</header>
+
+<main>
+  <form id="form">
+    <fieldset class="tabs">
+      <legend class="sr-only">What do you want to find out?</legend>
+      <label><input type="radio" name="mode" value="policy" checked><span>Cigarette price</span></label>
+      <label><input type="radio" name="mode" value="predict"><span>Custom percentages</span></label>
+      <label><input type="radio" name="mode" value="gap"><span>Risk gap <small>our addition</small></span></label>
+      <label><input type="radio" name="mode" value="scenario"><span>Combined changes <small>our addition</small></span></label>
+    </fieldset>
+    <p id="modeHelp" class="mode-help" aria-live="polite"></p>
+
+    <div class="grid">
+      <div class="field">
+        <label for="state">State</label>
+        <p class="help" id="stateHelp">Choose a state or D.C.</p>
+        <select id="state" aria-describedby="stateHelp"></select>
+      </div>
+    </div>
+
+    <fieldset id="policyInputs" class="grid">
+      <div class="field">
+        <label for="price">Cigarette price increase (%)</label>
+        <p class="help" id="priceHelp">How much cigarette prices go up. For example, 20 means 20% more expensive.</p>
+        <input id="price" type="number" step="any" min="0" value="20" required aria-describedby="priceHelp">
+      </div>
+      <div class="field">
+        <label for="elasticity">Elasticity (%)</label>
+        <p class="help" id="elasticityHelp">How much cigarette use falls for every 10% price rise. Keep 4 (the research value) if unsure; 3 to 5 is our test range.</p>
+        <input id="elasticity" type="number" step="any" min="0" value="4" required aria-describedby="elasticityHelp">
+      </div>
+    </fieldset>
+
+    <fieldset id="scenarioInputs" class="grid" hidden disabled>
+      <div class="field">
+        <label for="owcut">Overweight cut (percentage points)</label>
+        <p class="help" id="owcutHelp">For example, 2 means going from 30% of adults to 28%.</p>
+        <input id="owcut" type="number" step="any" min="0" value="2" required aria-describedby="owcutHelp">
+      </div>
+      <div class="field">
+        <label for="incut">Inactivity cut (percentage points)</label>
+        <p class="help" id="incutHelp">How many fewer adults are physically inactive.</p>
+        <input id="incut" type="number" step="any" min="0" value="2" required aria-describedby="incutHelp">
+      </div>
+    </fieldset>
+
+    <fieldset id="gapInputs" class="choices" hidden disabled>
+      <legend>Compare the state with</legend>
+      <p class="help">The benchmark is a target level for each risk factor, taken from the 51 rows of data. Lower is better.</p>
+      <label><input type="radio" name="quantile" value="0.10"> The best 10%</label>
+      <label><input type="radio" name="quantile" value="0.25" checked> The best 25% (usual choice)</label>
+      <label><input type="radio" name="quantile" value="0.50"> The middle value</label>
+    </fieldset>
+
+    <fieldset id="predictInputs" class="grid" hidden disabled>
+      <p class="help wide">These start with the chosen state's values. Change any of them to see what the model predicts.</p>
+      <div class="field">
+        <label for="smoking">Adults who smoke (%)</label>
+        <p class="help" id="smokingHelp"></p>
+        <input id="smoking" type="number" step="any" min="0" max="100" required aria-describedby="smokingHelp">
+      </div>
+      <div class="field">
+        <label for="overweight">Adults who are overweight (%)</label>
+        <p class="help" id="overweightHelp"></p>
+        <input id="overweight" type="number" step="any" min="0" max="100" required aria-describedby="overweightHelp">
+      </div>
+      <div class="field">
+        <label for="inactive">Adults who are physically inactive (%)</label>
+        <p class="help" id="inactiveHelp"></p>
+        <input id="inactive" type="number" step="any" min="0" max="100" required aria-describedby="inactiveHelp">
+      </div>
+    </fieldset>
+
+    <div class="buttons">
+      <button type="submit">Calculate</button>
+      <button id="clear" type="button">Reset</button>
+    </div>
+  </form>
+
+  <section id="result" class="result" aria-live="polite" hidden></section>
+
+  <details>
+    <summary>How the model works</summary>
+    <p>The model is an equation fitted to the data. Put in three percentages and it gives a predicted heart disease rate. The data file does not state the unit of the rate.</p>
+    <p id="equation" class="equation"></p>
+    <div class="cards" id="cards"></div>
+  </details>
+
+  <details>
+    <summary>Detailed tables</summary>
+    <p>The statistics behind the results, for readers who want to check them.</p>
+    <div id="tables"></div>
+  </details>
+
+  <details>
+    <summary>Charts</summary>
+    <div class="figures" id="figures"></div>
+  </details>
+
+  <details>
+    <summary>What this model cannot tell you</summary>
+    <ul>
+      <li>The data describe states, not people (ecological fallacy).</li>
+      <li>The model shows association, not cause; the policy result is a change in the model's prediction, not a forecast.</li>
+      <li>The data are from 1998, and the file does not state the unit of the rate.</li>
+      <li>The benchmark and the cuts in Overweight and Inactive are choices of the user, not published effects; the 95% intervals show model uncertainty only.</li>
+      <li>The 4% elasticity is a literature value for cigarette demand; 3% and 5% are only a sensitivity range chosen by the group.</li>
+    </ul>
+  </details>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
