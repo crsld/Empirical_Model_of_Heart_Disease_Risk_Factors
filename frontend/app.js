@@ -85,7 +85,9 @@ function updateMode() {
   // disabled fields are skipped by the browser's form check, so hidden inputs never block Calculate
   for (const [id, on] of Object.entries(show)) { $(id).hidden = !on; $(id).disabled = !on; }
   $("modeHelp").textContent = MODE_HELP[m];
-  $("formula").textContent = FORMULA[m]();
+  // odd pieces of the split are the names shown in pink
+  $("formula").replaceChildren(...FORMULA[m]().split(/(Smoking_new = Smoking|Rate(?= =)|avoidable)/)
+    .map((t, i) => i % 2 ? Object.assign(document.createElement("mark"), { textContent: t }) : t));
   hideResult();
 }
 

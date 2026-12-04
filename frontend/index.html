@@ -8,16 +8,18 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>Heart disease risk factors, state by state</h1>
-  <p>See how smoking, excess weight and physical inactivity relate to heart disease rates in the 50 U.S. states and D.C.</p>
-  <p id="status" class="status" role="status"></p>
-</header>
-
 <main>
+  <div class="intro">
+    <h1>Heart disease risk factors, state by state</h1>
+    <p>See how smoking, excess weight and physical inactivity relate to heart disease rates in the 50 U.S. states and D.C.</p>
+  </div>
+  <p id="status" class="status" role="status"></p>
+
+  <div class="layout">
   <div class="calc">
-    <div class="bar">Heart Disease Risk Calculator</div>
+    <h2 class="bar">Heart Disease Risk Calculator</h2>
     <form id="form">
+      <div class="pair">
       <div class="row">
         <label for="mode">Calculate:</label>
         <div><select id="mode">
@@ -27,33 +29,33 @@
           <option value="scenario">Combined changes (our addition)</option>
         </select></div>
       </div>
+      <div class="row">
+        <label for="state">State (or D.C.):</label>
+        <div><select id="state"></select></div>
+      </div>
+      </div>
       <p id="modeHelp" class="mode-help" aria-live="polite"></p>
       <p id="formula" class="formula"></p>
-
-      <div class="row">
-        <label for="state">State:</label>
-        <div><select id="state"></select><small>Choose a state or D.C.</small></div>
-      </div>
 
       <fieldset id="policyInputs">
         <div class="row">
           <label for="price">Price increase (P): %</label>
-          <div><input id="price" type="number" step="any" min="0" value="20" required><small>How much cigarette prices go up. 20 means 20% more expensive.</small></div>
+          <div><input id="price" type="number" step="any" min="0" value="20" required><small>ex. 20 = 20% more expensive</small></div>
         </div>
         <div class="row">
           <label for="elasticity">Elasticity (e): %</label>
-          <div><input id="elasticity" type="number" step="any" min="0" value="4" required><small>% fall in cigarette use per 10% price rise. Keep 4 (the research value) if unsure.</small></div>
+          <div><input id="elasticity" type="number" step="any" min="0" value="4" required><small>Fall in smoking per 10% price rise. Keep 4.</small></div>
         </div>
       </fieldset>
 
       <fieldset id="scenarioInputs" hidden disabled>
         <div class="row">
           <label for="owcut">Overweight cut: points</label>
-          <div><input id="owcut" type="number" step="any" min="0" value="2" required><small>ex. 2 = from 30% of adults to 28%</small></div>
+          <div><input id="owcut" type="number" step="any" min="0" value="2" required><small>ex. 2 = from 30% to 28%</small></div>
         </div>
         <div class="row">
           <label for="incut">Inactive cut: points</label>
-          <div><input id="incut" type="number" step="any" min="0" value="2" required><small>How many percentage points fewer adults are physically inactive.</small></div>
+          <div><input id="incut" type="number" step="any" min="0" value="2" required><small>Fewer inactive adults, in points</small></div>
         </div>
       </fieldset>
 
@@ -64,7 +66,7 @@
             <option value="0.10">Best 10% of the 51 rows</option>
             <option value="0.25" selected>Best 25% of the 51 rows (usual)</option>
             <option value="0.50">Middle value</option>
-          </select><small>A target level for each risk factor. Lower is better.</small></div>
+          </select><small>Target for each factor. Lower is better.</small></div>
         </div>
       </fieldset>
 
@@ -89,8 +91,14 @@
       </div>
     </form>
 
-    <section id="result" class="result" aria-live="polite" hidden></section>
     <p class="foot">1998 state-level data. It shows associations, not cause, and is not a personal health or risk score.</p>
+  </div>
+
+  <div class="calc output">
+    <h2 class="bar">Results</h2>
+    <section id="result" class="result" aria-live="polite" hidden></section>
+    <p class="placeholder">Choose your inputs, then press Calculate. The answer, calculation steps and summary will appear here.</p>
+  </div>
   </div>
 
   <details>
