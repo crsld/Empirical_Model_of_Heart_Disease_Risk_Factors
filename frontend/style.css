@@ -132,18 +132,18 @@ main { padding-top:4px; }
 .intro p { max-width:110ch; }
 .layout { gap:32px; margin:24px 0 28px; }
 .bar { padding:14px 38px; }
-form { padding:28px 38px 0; }
+form { padding:16px 20px 0; }
 .pair { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); column-gap:24px; }
 .row { gap:10px; margin-bottom:24px; }
 .row small { margin-top:6px; line-height:1.35; }
 input[type=number], select { padding:7px 14px; }
 .mode-help { margin:0 0 18px; font-size:.9rem; }
-.formula { margin:0 0 25px; padding:14px 20px; font-size:.93rem; line-height:1.6; }
+.formula { margin:0 0 25px; padding:14px 14px; font-size:.93rem; line-height:1.6; }
 fieldset:not([hidden]) { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr)); column-gap:24px; align-items:start; }
 .calc .buttons { padding-top:5px; margin-bottom:21px; }
 button { padding:8px 26px; }
 button[type=submit] { justify-content:center; padding:8px 24px; }
-.foot { padding:0 38px 22px; }
+.foot { padding:0 20px 22px; }
 @supports (appearance: base-select) { select { padding:7px 14px; } }
 /* side by side, the calculator sets the height and long results scroll inside their panel */
 @media (min-width: 901px) {
@@ -174,3 +174,25 @@ details > :not(summary):last-child { margin-bottom:20px; }
 .pair { display:flex; flex-wrap:wrap; column-gap:24px; }
 .pair > :first-child { flex:3 1 345px; min-width:0; }
 .pair > :last-child { flex:1 1 170px; min-width:0; }
+
+/* "How the model works": centred text, and a small pill around the equation */
+details > p:has(+ .equation) { text-align:center; }
+.equation { width:fit-content; max-width:calc(100% - 48px); margin:14px auto; padding:9px 28px; text-align:center; border-radius:28px; }
+
+/* tables: each value centred under its column title, table names centred too */
+th, td, th:first-child, td:first-child { text-align:center; vertical-align:middle; }
+caption { text-align:center; }
+details > #tables ~ *, details > p:has(+ #tables) { text-align:center; }
+
+/* charts: two equal frames per row, an odd last one centred, descriptions centred under each image */
+.figures { display:flex; flex-wrap:wrap; justify-content:center; gap:22px 20px; }
+.figures figure { flex:0 1 calc(50% - 10px); text-align:center; }
+.figures figure:first-child { flex-basis:100%; }
+.figures img { display:block; width:100%; aspect-ratio:3 / 2; object-fit:contain; padding:10px; background:#fff; }
+.figures figure:first-child img { aspect-ratio:auto; max-width:960px; margin:0 auto; }
+.figures figcaption { text-align:center; margin-top:8px; font-size:.88rem; }
+@media (max-width:700px) { .figures figure { flex-basis:100%; } }
+
+/* the answer sits directly in the Results panel, with no second box around it */
+.output > .result { margin:0; padding:16px 26px 20px; border:0; border-radius:0; background:none; box-shadow:none; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.35) transparent; }
+.output > .result.error h2 { color:var(--pink); }
