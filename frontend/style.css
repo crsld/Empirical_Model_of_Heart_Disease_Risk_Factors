@@ -59,9 +59,9 @@ button:disabled { opacity:.5; cursor:wait; }
 /* Answer / Calculation Steps / Summary */
 .result { background:var(--deep); border:1px solid var(--line); border-radius:12px; margin:16px; padding:10px 16px; scroll-margin-top:12px; }
 .result p { margin:4px 0; }
-.result .label { font-size:.9rem; color:var(--muted); }
-.result h2 { text-align:center; font-size:1.15rem; margin:4px 0; }
-.result .small { text-align:center; white-space:pre-line; color:var(--muted); font-size:.9rem; }
+.result .label { font-size:1rem; font-weight:700; color:var(--pink); margin:0 0 4px; }
+.result h2 { text-align:left; font-size:1.15rem; margin:4px 0; }
+.result .small { text-align:left; white-space:pre-line; color:var(--muted); font-size:.9rem; }
 .result h3 { font-size:1rem; color:var(--pink); margin:10px 0 4px; padding:6px 0 0; border-top:1px solid var(--line); }
 .result hr { border:0; border-top:1px solid var(--line); margin:10px 0 0; }
 .result hr + h3 { border-top:0; }
@@ -196,3 +196,10 @@ details > #tables ~ *, details > p:has(+ #tables) { text-align:center; }
 /* the answer sits directly in the Results panel, with no second box around it */
 .output > .result { margin:0; padding:16px 26px 20px; border:0; border-radius:0; background:none; box-shadow:none; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.35) transparent; }
 .output > .result.error h2 { color:var(--pink); }
+
+/* calculation steps as a bulleted list */
+ul.steps { white-space:normal; margin:6px 0 4px; padding-left:1.4em; }
+ul.steps li { margin-bottom:6px; }
+ul.steps ul { margin:4px 0 2px; padding-left:1.3em; list-style:circle; }
+ul.steps ul li { margin-bottom:2px; }
+ul.steps li::marker { color:var(--pink); }

@@ -127,6 +127,21 @@ function showError(title, message) {
   add(box, "h2", title); add(box, "p", message);
 }
 
+// "Calculation Steps" as bullets: an indented line is a worked line under the step above it,
+// and a lower-case line continues the step above (the backend wraps its long paragraphs)
+function stepList(text) {
+  const ul = document.createElement("ul"); ul.className = "steps";
+  let li, sub;
+  for (const raw of text.split("\n")) {
+    const t = raw.trim();
+    if (!t) continue;
+    if (li && /^\s/.test(raw)) { sub = sub || li.appendChild(document.createElement("ul")); add(sub, "li", t); }
+    else if (li && !sub && /^[a-z]/.test(t)) li.firstChild.textContent += " " + t;
+    else { li = add(ul, "li", t); sub = null; }
+  }
+  return ul;
+}
+
 function showResult(j) {
   const r = parseReport(j.text), box = resultBox("result");
   if (!r.headline) { add(box, "div", j.text, "steps"); return; }   // unknown layout: show it as it is
@@ -136,7 +151,7 @@ function showResult(j) {
   r.warnings.forEach(w => add(box, "p", w, "warning"));
   add(box, "hr");
   add(box, "h3", "Calculation Steps:");
-  add(box, "div", r.steps, "steps");
+  box.appendChild(stepList(r.steps));
   add(box, "h3", "Summary:");
   add(box, "p", r.summary);
 }
